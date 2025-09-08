@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, Download } from 'lucide-react';
+import { Sparkles, Download, Image as ImageIcon } from 'lucide-react';
 
-function AIImageGenerator({ onImagesGenerated }) {
+function AIImageGenerator({ onImagesGenerated, theme }) {
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
   const [generatedImages, setGeneratedImages] = useState([]);
@@ -50,15 +50,21 @@ function AIImageGenerator({ onImagesGenerated }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
+    <div className="rounded-lg shadow-md p-6 transition-all duration-300"
+         style={{ 
+           backgroundColor: theme.background,
+           border: `1px solid ${theme.secondary}30`,
+           color: theme.text
+         }}>
       <div className="flex items-center space-x-2 mb-6">
-        <Sparkles className="w-6 h-6 text-purple-600" />
-        <h3 className="text-xl font-semibold text-gray-900">AI Image Generator</h3>
+        <Sparkles className="w-6 h-6" style={{ color: theme.primary }} />
+        <h3 className="text-xl font-semibold" style={{ color: theme.text }}>AI Image Generator</h3>
       </div>
 
       <form onSubmit={handleGenerate} className="mb-6">
         <div className="mb-4">
-          <label htmlFor="prompt" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="prompt" className="block text-sm font-medium mb-2"
+                 style={{ color: theme.text }}>
             Describe what you want to create
           </label>
           <textarea
@@ -66,7 +72,13 @@ function AIImageGenerator({ onImagesGenerated }) {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200"
+            style={{ 
+              borderColor: theme.secondary,
+              backgroundColor: theme.background,
+              color: theme.text,
+              '--tw-ring-color': theme.primary
+            }}
             placeholder="A beautiful sunset over mountains, digital art style..."
           />
         </div>
@@ -74,7 +86,11 @@ function AIImageGenerator({ onImagesGenerated }) {
         <button
           type="submit"
           disabled={loading || !prompt.trim()}
-          className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full py-2 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:opacity-90"
+          style={{ 
+            backgroundColor: theme.primary,
+            color: 'white'
+          }}
         >
           {loading ? (
             <div className="flex items-center justify-center space-x-2">
@@ -90,10 +106,14 @@ function AIImageGenerator({ onImagesGenerated }) {
       {generatedImages.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="text-lg font-medium text-gray-900">Generated Images</h4>
+            <h4 className="text-lg font-medium" style={{ color: theme.text }}>Generated Images</h4>
             <button
               onClick={handleSaveToGallery}
-              className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:opacity-90"
+              style={{ 
+                backgroundColor: theme.accent,
+                color: 'white'
+              }}
             >
               <Download className="w-4 h-4" />
               <span>Save to Gallery</span>
@@ -102,15 +122,20 @@ function AIImageGenerator({ onImagesGenerated }) {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {generatedImages.map((image, index) => (
-              <div key={index} className="bg-gray-50 rounded-lg overflow-hidden">
+              <div key={index} 
+                   className="rounded-lg overflow-hidden shadow-sm border transition-all duration-200 hover:shadow-md"
+                   style={{ 
+                     backgroundColor: theme.secondary + '10',
+                     borderColor: theme.secondary + '30'
+                   }}>
                 <img
                   src={image.url}
                   alt={image.altText}
                   className="w-full h-48 object-cover"
                 />
                 <div className="p-3">
-                  <h5 className="font-medium text-gray-900 text-sm">{image.title}</h5>
-                  <p className="text-xs text-gray-600 mt-1">{image.caption}</p>
+                  <h5 className="font-medium text-sm" style={{ color: theme.text }}>{image.title}</h5>
+                  <p className="text-xs mt-1" style={{ color: theme.secondary }}>{image.caption}</p>
                 </div>
               </div>
             ))}

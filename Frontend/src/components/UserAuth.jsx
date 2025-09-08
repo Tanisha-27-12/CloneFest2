@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { User, Mail, Lock, ArrowLeft } from 'lucide-react';
+import { User, Mail, Lock, ArrowLeft, Image as ImageIcon } from 'lucide-react';
 
-function UserAuth({ onLogin, onBack }) {
+function AuthPage({ onLogin, theme }) {
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     username: '',
@@ -77,146 +77,196 @@ function UserAuth({ onLogin, onBack }) {
   };
 
   return (
-    <div className="max-w-md mx-auto">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <div className="flex items-center mb-6">
-          <button
-            onClick={onBack}
-            className="p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-lg transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h2 className="text-2xl font-bold text-gray-900 ml-2">
-            {isLogin ? 'Sign In' : 'Create Account'}
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 transition-all duration-500"
+         style={{ backgroundColor: theme.background }}>
+      <div className="max-w-md w-full space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <div className="flex justify-center mb-6">
+            <div className="p-4 rounded-full"
+                 style={{ backgroundColor: theme.primary + '20' }}>
+              <ImageIcon className="w-12 h-12" style={{ color: theme.primary }} />
+            </div>
+          </div>
+          <h2 className="text-3xl font-bold" style={{ color: theme.text }}>
+            Welcome to ImageGallery
           </h2>
-        </div>
-
-        {errors.general && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-            {errors.general}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Username
-              </label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleChange}
-                  className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                    errors.username ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Enter your username"
-                />
-              </div>
-              {errors.username && (
-                <p className="mt-1 text-sm text-red-600">{errors.username}</p>
-              )}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  errors.email ? 'border-red-300' : 'border-gray-300'
-                }`}
-                placeholder="Enter your email"
-              />
-            </div>
-            {errors.email && (
-              <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  errors.password ? 'border-red-300' : 'border-gray-300'
-                }`}
-                placeholder="Enter your password"
-              />
-            </div>
-            {errors.password && (
-              <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-            )}
-          </div>
-
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                    errors.confirmPassword ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Confirm your password"
-                />
-              </div>
-              {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{errors.confirmPassword}</p>
-              )}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            {loading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Create Account')}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600">
-            {isLogin ? "Don't have an account?" : "Already have an account?"}
-            <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="ml-1 text-blue-600 hover:text-blue-700 font-medium"
-            >
-              {isLogin ? 'Sign up' : 'Sign in'}
-            </button>
+          <p className="mt-2 text-sm" style={{ color: theme.secondary }}>
+            {isLogin ? 'Sign in to your account' : 'Create your account'}
           </p>
         </div>
 
-        {/* Demo Users */}
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-          <p className="text-sm text-gray-600 mb-2">Demo credentials:</p>
-          <div className="space-y-1 text-xs text-gray-500">
-            <p>Email: demo@example.com</p>
-            <p>Password: demo123</p>
+        {/* Auth Form */}
+        <div className="rounded-2xl shadow-xl p-8 border transition-all duration-300"
+             style={{ 
+               backgroundColor: theme.background,
+               borderColor: theme.secondary + '30'
+             }}>
+          
+          {errors.general && (
+            <div className="mb-4 p-3 rounded-lg text-sm border"
+                 style={{ 
+                   backgroundColor: '#FEE2E2',
+                   borderColor: '#FCA5A5',
+                   color: '#B91C1C'
+                 }}>
+              {errors.general}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {!isLogin && (
+              <div>
+                <label className="block text-sm font-medium mb-2" style={{ color: theme.text }}>
+                  Username
+                </label>
+                <div className="relative">
+                  <User className="absolute left-3 top-3 w-5 h-5" style={{ color: theme.secondary }} />
+                  <input
+                    type="text"
+                    name="username"
+                    value={formData.username}
+                    onChange={handleChange}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200`}
+                    style={{ 
+                      borderColor: errors.username ? '#F87171' : theme.secondary + '60',
+                      backgroundColor: theme.background,
+                      color: theme.text,
+                      '--tw-ring-color': theme.primary
+                    }}
+                    placeholder="Enter your username"
+                  />
+                </div>
+                {errors.username && (
+                  <p className="mt-1 text-sm" style={{ color: '#EF4444' }}>{errors.username}</p>
+                )}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium mb-2" style={{ color: theme.text }}>
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 w-5 h-5" style={{ color: theme.secondary }} />
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200`}
+                  style={{ 
+                    borderColor: errors.email ? '#F87171' : theme.secondary + '60',
+                    backgroundColor: theme.background,
+                    color: theme.text,
+                    '--tw-ring-color': theme.primary
+                  }}
+                  placeholder="Enter your email"
+                />
+              </div>
+              {errors.email && (
+                <p className="mt-1 text-sm" style={{ color: '#EF4444' }}>{errors.email}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2" style={{ color: theme.text }}>
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 w-5 h-5" style={{ color: theme.secondary }} />
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200`}
+                  style={{ 
+                    borderColor: errors.password ? '#F87171' : theme.secondary + '60',
+                    backgroundColor: theme.background,
+                    color: theme.text,
+                    '--tw-ring-color': theme.primary
+                  }}
+                  placeholder="Enter your password"
+                />
+              </div>
+              {errors.password && (
+                <p className="mt-1 text-sm" style={{ color: '#EF4444' }}>{errors.password}</p>
+              )}
+            </div>
+
+            {!isLogin && (
+              <div>
+                <label className="block text-sm font-medium mb-2" style={{ color: theme.text }}>
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 w-5 h-5" style={{ color: theme.secondary }} />
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200`}
+                    style={{ 
+                      borderColor: errors.confirmPassword ? '#F87171' : theme.secondary + '60',
+                      backgroundColor: theme.background,
+                      color: theme.text,
+                      '--tw-ring-color': theme.primary
+                    }}
+                    placeholder="Confirm your password"
+                  />
+                </div>
+                {errors.confirmPassword && (
+                  <p className="mt-1 text-sm" style={{ color: '#EF4444' }}>{errors.confirmPassword}</p>
+                )}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:opacity-90"
+              style={{ 
+                backgroundColor: theme.primary,
+                color: 'white'
+              }}
+            >
+              {loading ? (
+                <div className="flex items-center justify-center space-x-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Please wait...</span>
+                </div>
+              ) : (
+                isLogin ? 'Sign In' : 'Create Account'
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm" style={{ color: theme.secondary }}>
+              {isLogin ? "Don't have an account?" : "Already have an account?"}
+              <button
+                onClick={() => setIsLogin(!isLogin)}
+                className="ml-1 font-medium hover:opacity-80 transition-opacity"
+                style={{ color: theme.primary }}
+              >
+                {isLogin ? 'Sign up' : 'Sign in'}
+              </button>
+            </p>
+          </div>
+
+          {/* Demo Users */}
+          <div className="mt-6 p-4 rounded-lg border"
+               style={{ 
+                 backgroundColor: theme.secondary + '10',
+                 borderColor: theme.secondary + '30'
+               }}>
+            <p className="text-sm font-medium mb-2" style={{ color: theme.text }}>Demo credentials:</p>
+            <div className="space-y-1 text-xs" style={{ color: theme.secondary }}>
+              <p>Email: demo@example.com</p>
+              <p>Password: demo123</p>
+            </div>
           </div>
         </div>
       </div>
@@ -224,4 +274,4 @@ function UserAuth({ onLogin, onBack }) {
   );
 }
 
-export default UserAuth;
+export default AuthPage;
