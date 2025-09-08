@@ -1,260 +1,274 @@
-import React, { useState, useEffect } from "react";
-import Header from "./Header";
-import Gallery from "./Gallery";
-import Uploader from "./Uploader";
-import UserAuth from "./UserAuth";
-import AIImageGenerator from "./AIImageGenerator";
-import ColorPaletteEditor from "./ColorPaletteEditor";
-import VectorSearch from "./VectorSearch";
-
-// Mock data for images
-const mockImages = [
-  {
-    id: 1,
-    url: "https://images.pexels.com/photos/1133957/pexels-photo-1133957.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Mountain Landscape",
-    caption: "Beautiful mountain view during sunset",
-    altText: "Mountain landscape with orange sunset",
-    tags: ["nature", "mountain", "sunset"],
-    userId: "user1",
-  },
-  {
-    id: 2,
-    url: "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "City Architecture",
-    caption: "Modern city skyline with glass buildings",
-    altText: "Modern glass buildings in downtown",
-    tags: ["architecture", "city", "modern"],
-    userId: "user1",
-  },
-  {
-    id: 3,
-    url: "https://images.pexels.com/photos/302743/pexels-photo-302743.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Ocean Waves",
-    caption: "Peaceful ocean waves at dawn",
-    altText: "Ocean waves during sunrise",
-    tags: ["ocean", "waves", "peaceful"],
-    userId: "user2",
-  },
-  {
-    id: 4,
-    url: "https://images.pexels.com/photos/1591447/pexels-photo-1591447.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Forest Path",
-    caption: "Mystical forest path in morning light",
-    altText: "Forest path with sunlight streaming through trees",
-    tags: ["forest", "path", "nature"],
-    userId: "user1",
-  },
-  {
-    id: 5,
-    url: "https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Urban Street",
-    caption: "Busy urban street scene",
-    altText: "Busy city street with pedestrians",
-    tags: ["urban", "street", "people"],
-    userId: "user2",
-  },
-  {
-    id: 6,
-    url: "https://images.pexels.com/photos/1005644/pexels-photo-1005644.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Desert Dunes",
-    caption: "Golden sand dunes at sunset",
-    altText: "Sand dunes in desert landscape",
-    tags: ["desert", "sand", "golden"],
-    userId: "user1",
-  },
-  {
-    id: 7,
-    url: "https://images.pexels.com/photos/1624496/pexels-photo-1624496.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Abstract Art",
-    caption: "Colorful abstract painting",
-    altText: "Abstract art with vibrant colors",
-    tags: ["abstract", "art", "colorful"],
-    userId: "user1",
-  },
-  {
-    id: 8,
-    url: "https://images.pexels.com/photos/1166209/pexels-photo-1166209.jpeg?auto=compress&cs=tinysrgb&w=800",
-    title: "Vintage Car",
-    caption: "Classic vintage automobile",
-    altText: "Red vintage car from the 1960s",
-    tags: ["vintage", "car", "classic"],
-    userId: "user2",
-  },
-];
+import React, { useState, useEffect } from 'react';
+import Header from './Header';
+import Gallery from './Gallery';
+import ColorPaletteEditor from './ColorPaletteEditor';
+import AIImageGenerator from './AIImageGenerator';
+import VectorSearch from './VectorSearch';
+import Uploader from './Uploader';
+import UserAuth from './UserAuth';
 
 function App() {
-  const [page, setPage] = useState("gallery");
+  const [currentView, setCurrentView] = useState('gallery');
   const [user, setUser] = useState(null);
-  const [images, setImages] = useState(mockImages);
-  const [theme, setTheme] = useState({
-    primary: "#3B82F6",
-    secondary: "#64748B",
-    accent: "#10B981",
-    background: "#FFFFFF",
-    text: "#1F2937",
-  });
-
-  // Apply theme to CSS variables
-  useEffect(() => {
-    const root = document.documentElement;
-    Object.entries(theme).forEach(([key, value]) => {
-      root.style.setProperty(`--color-${key}`, value);
-    });
-  }, [theme]);
-
-  // Load user from localStorage on mount
-  useEffect(() => {
-    const savedUser = localStorage.getItem("galleryUser");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+  const [images, setImages] = useState([
+    {
+      id: 1,
+      url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&h=300&fit=crop",
+      title: "Mountain Lake Serenity",
+      caption: "A peaceful mountain lake reflecting the sky at dawn",
+      altText: "Serene mountain lake with perfect reflections",
+      tags: ["nature", "landscape", "mountains", "water", "peaceful"]
+    },
+    {
+      id: 2,
+      url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&h=300&fit=crop",
+      title: "Forest Path Adventure",
+      caption: "Sunlight filtering through ancient trees on a woodland trail",
+      altText: "Sunlit forest path through tall trees",
+      tags: ["forest", "nature", "trees", "adventure", "sunlight"]
+    },
+    {
+      id: 3,
+      url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&h=300&fit=crop",
+      title: "Ocean Sunset Magic",
+      caption: "Golden hour waves meeting a vibrant sunset horizon",
+      altText: "Ocean waves during golden sunset",
+      tags: ["ocean", "sunset", "waves", "golden-hour", "seascape"]
+    },
+    {
+      id: 4,
+      url: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=500&h=300&fit=crop",
+      title: "Desert Dunes Dream",
+      caption: "Rolling sand dunes under a star-filled desert sky",
+      altText: "Sand dunes in desert landscape",
+      tags: ["desert", "dunes", "sand", "landscape", "vast"]
+    },
+    {
+      id: 5,
+      url: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=500&h=300&fit=crop",
+      title: "City Lights Sparkle",
+      caption: "Urban skyline illuminated against the twilight sky",
+      altText: "City skyline with lights at night",
+      tags: ["city", "urban", "lights", "skyline", "night"]
+    },
+    {
+      id: 6,
+      url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=300&fit=crop",
+      title: "Autumn Leaves Dance",
+      caption: "Colorful fall foliage covering a quiet countryside road",
+      altText: "Autumn trees with colorful leaves",
+      tags: ["autumn", "fall", "leaves", "colors", "seasonal"]
+    },
+    {
+      id: 7,
+      url: "https://images.unsplash.com/photo-1464822759844-d150b343c637?w=500&h=300&fit=crop",
+      title: "Snowy Peak Majesty",
+      caption: "Snow-capped mountain peaks piercing through morning clouds",
+      altText: "Snow-covered mountain peaks above clouds",
+      tags: ["mountains", "snow", "peaks", "clouds", "majestic"]
+    },
+    {
+      id: 8,
+      url: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&h=300&fit=crop",
+      title: "Flower Field Bliss",
+      caption: "Endless fields of wildflowers swaying in the gentle breeze",
+      altText: "Colorful wildflower field in bloom",
+      tags: ["flowers", "field", "wildflowers", "nature", "colorful"]
     }
+  ]);
 
-    // Load saved theme
-    const savedTheme = localStorage.getItem("galleryTheme");
-    if (savedTheme) {
-      setTheme(JSON.parse(savedTheme));
-    }
-  }, []);
+  // Default theme with improved colors
+  const defaultTheme = {
+    background: '#ffffff',
+    text: '#1f2937',
+    primary: '#3b82f6',
+    secondary: '#6b7280',
+    accent: '#10b981'
+  };
 
-  // Save theme to localStorage when it changes
+  const [theme, setTheme] = useState(defaultTheme);
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
-    localStorage.setItem("galleryTheme", JSON.stringify(theme));
+    try {
+      if (typeof document !== 'undefined') {
+        document.documentElement.style.setProperty('--bg-color', theme.background);
+        document.documentElement.style.setProperty('--text-color', theme.text);
+        document.documentElement.style.setProperty('--primary-color', theme.primary);
+        document.documentElement.style.setProperty('--secondary-color', theme.secondary);
+        document.documentElement.style.setProperty('--accent-color', theme.accent);
+
+        document.body.style.backgroundColor = theme.background;
+        document.body.style.color = theme.text;
+      }
+    } catch (error) {
+      console.warn('Theme application error:', error);
+    }
   }, [theme]);
 
   const handleLogin = (userData) => {
-    setUser(userData);
-    localStorage.setItem("galleryUser", JSON.stringify(userData));
+    setLoading(true);
+    setTimeout(() => {
+      setUser(userData);
+      setCurrentView('gallery');
+      setLoading(false);
+    }, 500);
   };
 
   const handleLogout = () => {
     setUser(null);
-    localStorage.removeItem("galleryUser");
-    setPage("gallery");
+    setCurrentView('gallery');
   };
 
-  const handleImageUpload = (newImages) => {
-    const imagesWithIds = newImages.map((img) => ({
-      ...img,
-      id: Date.now() + Math.random(),
-      userId: user?.id || "guest",
-    }));
-    setImages((prev) => [...imagesWithIds, ...prev]);
-  };
-
-  const handleImageUpdate = (imageId, updates) => {
-    setImages((prev) =>
-      prev.map((img) => (img.id === imageId ? { ...img, ...updates } : img))
-    );
-  };
-
-  const handleImageDelete = (imageId) => {
-    setImages((prev) => prev.filter((img) => img.id !== imageId));
-  };
-
-  const renderPage = () => {
-    switch (page) {
-      case "gallery":
-        return (
-          <Gallery
-            images={images}
-            onImageUpdate={handleImageUpdate}
-            onImageDelete={handleImageDelete}
-            currentUser={user}
-            theme={theme}
-          />
-        );
-      case "uploader":
-        return user ? (
-          <Uploader onUpload={handleImageUpload} theme={theme} />
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-600 mb-4">Please log in to upload images</p>
-            <button
-              onClick={() => setPage("auth")}
-              className="text-white px-6 py-2 rounded-lg transition-colors"
-              style={{ backgroundColor: theme.primary }}
-            >
-              Log In
-            </button>
-          </div>
-        );
-      case "profile":
-        return user ? (
-          <div className="max-w-2xl mx-auto p-6">
-            <h2
-              className="text-2xl font-bold mb-6"
-              style={{ color: theme.text }}
-            >
-              Profile
-            </h2>
-            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-              <h3
-                className="text-lg font-semibold mb-2"
-                style={{ color: theme.text }}
-              >
-                User Information
-              </h3>
-              <p>
-                <strong>Username:</strong> {user.username}
-              </p>
-              <p>
-                <strong>Email:</strong> {user.email}
-              </p>
-              <p>
-                <strong>User ID:</strong> {user.id}
-              </p>
-            </div>
-            <div className="grid gap-6">
-              <AIImageGenerator onImagesGenerated={handleImageUpload} />
-              <VectorSearch images={images} />
-            </div>
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-600 mb-4">
-              Please log in to view your profile
-            </p>
-            <button
-              onClick={() => setPage("auth")}
-              className="text-white px-6 py-2 rounded-lg transition-colors"
-              style={{ backgroundColor: theme.primary }}
-            >
-              Log In
-            </button>
-          </div>
-        );
-      case "auth":
-        return (
-          <UserAuth
-            onLogin={handleLogin}
-            onBack={() => setPage("gallery")}
-            theme={theme}
-          />
-        );
-      default:
-        return <Gallery images={images} theme={theme} />;
+  const handleImagesGenerated = (newImages) => {
+    if (Array.isArray(newImages)) {
+      setImages(prev => [...newImages, ...prev]);
     }
   };
 
+  const handleImagesUploaded = (newImages) => {
+    if (Array.isArray(newImages)) {
+      setImages(prev => [...newImages, ...prev]);
+    }
+  };
+
+  const handleThemeChange = (newTheme) => {
+    if (newTheme && typeof newTheme === 'object') {
+      setTheme(prevTheme => ({
+        ...prevTheme,
+        ...newTheme
+      }));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center"
+           style={{ backgroundColor: theme.background }}>
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
+               style={{ borderColor: theme.primary, borderTopColor: 'transparent' }}></div>
+          <p style={{ color: theme.text }}>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // 🔥 FIXED HERE
+  if (!user) {
+    return <UserAuth onLogin={handleLogin} theme={theme} />;
+  }
+
   return (
-    <div
-      className="min-h-screen font-inter"
-      style={{ backgroundColor: theme.background }}
-    >
-      <Header
-        currentPage={page}
-        onPageChange={setPage}
+    <div className="min-h-screen transition-colors duration-300"
+         style={{ backgroundColor: theme.background, color: theme.text }}>
+      
+      {/* Header */}
+      <Header 
         user={user}
+        currentView={currentView}
+        onPageChange={setCurrentView}
         onLogout={handleLogout}
         theme={theme}
       />
-      <main className="container mx-auto px-4 py-8">{renderPage()}</main>
 
-      {/* Chrome-style floating theme customizer */}
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        {currentView === 'gallery' && (
+          <Gallery images={images} theme={theme} />
+        )}
+        
+        {currentView === 'upload' && (
+          <Uploader 
+            onImagesUploaded={handleImagesUploaded} 
+            theme={theme} 
+          />
+        )}
+        
+        {currentView === 'profile' && (
+          <div className="max-w-4xl mx-auto space-y-8">
+            {/* Profile Section */}
+            <div className="rounded-lg shadow-lg border transition-all duration-300 hover:shadow-xl" 
+                 style={{ 
+                   backgroundColor: theme.background,
+                   borderColor: theme.secondary + '30'
+                 }}>
+              <div className="p-6">
+                <div className="flex items-center space-x-4 mb-6">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg"
+                       style={{ backgroundColor: theme.primary }}>
+                    {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold" style={{ color: theme.text }}>
+                      {user.username || 'User'}
+                    </h2>
+                    <p style={{ color: theme.secondary }}>
+                      {user.email || 'user@example.com'}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                  <div className="p-4 rounded-lg border transition-all duration-200 hover:shadow-md" 
+                       style={{ 
+                         backgroundColor: theme.secondary + '20',
+                         borderColor: theme.secondary + '30'
+                       }}>
+                    <div className="text-2xl font-bold" style={{ color: theme.primary }}>
+                      {images.length}
+                    </div>
+                    <div className="text-sm" style={{ color: theme.secondary }}>
+                      Total Images
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-lg border transition-all duration-200 hover:shadow-md" 
+                       style={{ 
+                         backgroundColor: theme.secondary + '20',
+                         borderColor: theme.secondary + '30'
+                       }}>
+                    <div className="text-2xl font-bold" style={{ color: theme.accent }}>
+                      {images.filter(img => img.tags?.includes('ai-generated')).length}
+                    </div>
+                    <div className="text-sm" style={{ color: theme.secondary }}>
+                      AI Generated
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-lg border transition-all duration-200 hover:shadow-md" 
+                       style={{ 
+                         backgroundColor: theme.secondary + '20',
+                         borderColor: theme.secondary + '30'
+                       }}>
+                    <div className="text-2xl font-bold" style={{ color: theme.primary }}>
+                      {new Set(images.flatMap(img => img.tags || [])).size}
+                    </div>
+                    <div className="text-sm" style={{ color: theme.secondary }}>
+                      Unique Tags
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* AI Image Generator */}
+            <AIImageGenerator 
+              onImagesGenerated={handleImagesGenerated} 
+              theme={theme} 
+            />
+
+            {/* Advanced Search */}
+            <VectorSearch 
+              images={images} 
+              theme={theme} 
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Floating Theme Editor */}
       <ColorPaletteEditor
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={handleThemeChange}
         floating={true}
       />
     </div>

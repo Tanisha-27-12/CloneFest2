@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
 import { Search, Upload, Image as ImageIcon } from 'lucide-react';
 
-function VectorSearch({ images, theme }) {
-  const [searchType, setSearchType] = useState('text'); // 'text' or 'image'
+function VectorSearch({ images, theme = {} }) {
+  const [searchType, setSearchType] = useState('text');
   const [textQuery, setTextQuery] = useState('');
   const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Default theme values in case theme is undefined
+  const safeTheme = {
+    background: theme?.background || '#ffffff',
+    text: theme?.text || '#1f2937',
+    primary: theme?.primary || '#3b82f6',
+    secondary: theme?.secondary || '#6b7280',
+    accent: theme?.accent || '#10b981',
+    ...theme
+  };
 
   const handleTextSearch = async (e) => {
     e.preventDefault();
@@ -21,17 +30,14 @@ function VectorSearch({ images, theme }) {
       // Mock semantic matching based on tags and descriptions
       const results = images.filter(img => {
         const searchableText = [
-          img.title || '',
-          img.caption || '',
+          img.title,
+          img.caption,
           ...(img.tags || [])
         ].join(' ').toLowerCase();
-        
         const queryWords = textQuery.toLowerCase().split(' ');
-        return queryWords.some(word => 
-          word.length > 2 && searchableText.includes(word)
-        );
+        return queryWords.some(word => searchableText.includes(word));
       }).slice(0, 6);
-
+      
       setSearchResults(results);
     } catch (error) {
       console.error('Search failed:', error);
@@ -52,7 +58,6 @@ function VectorSearch({ images, theme }) {
       // Mock similar image results (randomly select images for demo)
       const shuffled = [...images].sort(() => 0.5 - Math.random());
       const results = shuffled.slice(0, 4);
-      
       setSearchResults(results);
     } catch (error) {
       console.error('Image search failed:', error);
@@ -65,45 +70,29 @@ function VectorSearch({ images, theme }) {
     const file = e.target.files[0];
     if (file && file.type.startsWith('image/')) {
       setImageFile(file);
-      
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setImagePreview(event.target.result);
-      };
-      reader.readAsDataURL(file);
     }
   };
 
-  const clearImageFile = () => {
-    setImageFile(null);
-    setImagePreview(null);
-  };
-
   return (
-    <div className="rounded-lg shadow-md p-6 transition-all duration-300"
-         style={{ 
-           backgroundColor: theme.background,
-           border: `1px solid ${theme.secondary}30`,
-           color: theme.text
-         }}>
+    <div className="rounded-lg shadow-md p-6" style={{ backgroundColor: safeTheme.background }}>
       <div className="flex items-center space-x-2 mb-6">
-        <Search className="w-6 h-6" style={{ color: theme.primary }} />
-        <h3 className="text-xl font-semibold" style={{ color: theme.text }}>Advanced Search</h3>
+        <Search className="w-6 h-6" style={{ color: safeTheme.primary }} />
+        <h3 className="text-xl font-semibold" style={{ color: safeTheme.text }}>
+          Advanced Search
+        </h3>
       </div>
 
       {/* Search Type Toggle */}
-      <div className="flex space-x-1 rounded-lg p-1 mb-6"
-           style={{ backgroundColor: theme.secondary + '20' }}>
+      <div className="flex space-x-1 rounded-lg p-1 mb-6" 
+           style={{ backgroundColor: safeTheme.secondary + '20' }}>
         <button
           onClick={() => setSearchType('text')}
-          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
-            searchType === 'text' ? 'shadow-sm' : 'hover:opacity-70'
+          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
+            searchType === 'text' ? 'shadow-sm' : ''
           }`}
           style={{
-            backgroundColor: searchType === 'text' ? theme.background : 'transparent',
-            color: searchType === 'text' ? theme.primary : theme.secondary,
-            border: searchType === 'text' ? `1px solid ${theme.primary}30` : 'none'
+            backgroundColor: searchType === 'text' ? safeTheme.background : 'transparent',
+            color: searchType === 'text' ? safeTheme.primary : safeTheme.secondary
           }}
         >
           <Search className="w-4 h-4" />
@@ -111,13 +100,12 @@ function VectorSearch({ images, theme }) {
         </button>
         <button
           onClick={() => setSearchType('image')}
-          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
-            searchType === 'image' ? 'shadow-sm' : 'hover:opacity-70'
+          className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
+            searchType === 'image' ? 'shadow-sm' : ''
           }`}
           style={{
-            backgroundColor: searchType === 'image' ? theme.background : 'transparent',
-            color: searchType === 'image' ? theme.primary : theme.secondary,
-            border: searchType === 'image' ? `1px solid ${theme.primary}30` : 'none'
+            backgroundColor: searchType === 'image' ? safeTheme.background : 'transparent',
+            color: searchType === 'image' ? safeTheme.primary : safeTheme.secondary
           }}
         >
           <ImageIcon className="w-4 h-4" />
@@ -129,8 +117,7 @@ function VectorSearch({ images, theme }) {
       {searchType === 'text' ? (
         <form onSubmit={handleTextSearch} className="mb-6">
           <div className="mb-4">
-            <label htmlFor="textQuery" className="block text-sm font-medium mb-2"
-                   style={{ color: theme.text }}>
+            <label htmlFor="textQuery" className="block text-sm font-medium mb-2" style={{ color: safeTheme.text }}>
               Semantic Text Search
             </label>
             <input
@@ -139,11 +126,11 @@ function VectorSearch({ images, theme }) {
               value={textQuery}
               onChange={(e) => setTextQuery(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200"
-              style={{ 
-                borderColor: theme.secondary,
-                backgroundColor: theme.background,
-                color: theme.text,
-                '--tw-ring-color': theme.primary
+              style={{
+                borderColor: safeTheme.secondary,
+                backgroundColor: safeTheme.background,
+                color: safeTheme.text,
+                focusRingColor: safeTheme.primary
               }}
               placeholder="Describe what you're looking for..."
             />
@@ -152,8 +139,8 @@ function VectorSearch({ images, theme }) {
             type="submit"
             disabled={loading || !textQuery.trim()}
             className="w-full py-2 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:opacity-90"
-            style={{ 
-              backgroundColor: theme.primary,
+            style={{
+              backgroundColor: safeTheme.primary,
               color: 'white'
             }}
           >
@@ -163,82 +150,36 @@ function VectorSearch({ images, theme }) {
       ) : (
         <form onSubmit={handleImageSearch} className="mb-6">
           <div className="mb-4">
-            <label htmlFor="imageFile" className="block text-sm font-medium mb-2"
-                   style={{ color: theme.text }}>
+            <label htmlFor="imageFile" className="block text-sm font-medium mb-2" style={{ color: safeTheme.text }}>
               Find Similar Images
             </label>
-            
-            {!imageFile ? (
-              <div className="flex items-center justify-center w-full">
-                <label htmlFor="imageFile" 
-                       className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
-                       style={{ 
-                         borderColor: theme.secondary,
-                         backgroundColor: theme.secondary + '10'
-                       }}>
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-8 h-8 mb-2" style={{ color: theme.secondary }} />
-                    <p className="text-sm" style={{ color: theme.text }}>
-                      <span className="font-semibold">Click to upload</span> or drag and drop
-                    </p>
-                    <p className="text-xs" style={{ color: theme.secondary }}>
-                      PNG, JPG, GIF up to 10MB
-                    </p>
-                  </div>
-                  <input
-                    id="imageFile"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-lg border"
-                     style={{ 
-                       borderColor: theme.secondary + '30',
-                       backgroundColor: theme.secondary + '10'
-                     }}>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 rounded-lg overflow-hidden"
-                         style={{ backgroundColor: theme.secondary + '20' }}>
-                      {imagePreview && (
-                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium" style={{ color: theme.text }}>
-                        {imageFile.name}
-                      </p>
-                      <p className="text-xs" style={{ color: theme.secondary }}>
-                        {(imageFile.size / 1024 / 1024).toFixed(2)} MB
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={clearImageFile}
-                    className="text-sm px-3 py-1 rounded-md hover:opacity-80 transition-opacity"
-                    style={{ 
-                      backgroundColor: theme.secondary + '20',
-                      color: theme.secondary
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
+            <div className="flex items-center space-x-4">
+              <input
+                type="file"
+                id="imageFile"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="flex-1 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold transition-all duration-200"
+                style={{
+                  color: safeTheme.secondary,
+                  fileBackgroundColor: safeTheme.primary + '20',
+                  fileColor: safeTheme.primary
+                }}
+              />
+              <Upload className="w-5 h-5" style={{ color: safeTheme.secondary }} />
+            </div>
+            {imageFile && (
+              <p className="text-sm mt-2" style={{ color: safeTheme.accent }}>
+                Selected: {imageFile.name}
+              </p>
             )}
           </div>
-          
           <button
             type="submit"
             disabled={loading || !imageFile}
             className="w-full py-2 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:opacity-90"
-            style={{ 
-              backgroundColor: theme.primary,
+            style={{
+              backgroundColor: safeTheme.primary,
               color: 'white'
             }}
           >
@@ -247,49 +188,34 @@ function VectorSearch({ images, theme }) {
         </form>
       )}
 
-      {/* Loading State */}
-      {loading && (
-        <div className="text-center py-8">
-          <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
-               style={{ borderColor: theme.primary, borderTopColor: 'transparent' }}></div>
-          <p style={{ color: theme.secondary }}>
-            {searchType === 'text' ? 'Analyzing semantic meaning...' : 'Analyzing visual similarity...'}
-          </p>
-        </div>
-      )}
-
       {/* Search Results */}
-      {searchResults.length > 0 && !loading && (
+      {searchResults.length > 0 && (
         <div>
-          <h4 className="text-lg font-medium mb-4" style={{ color: theme.text }}>
+          <h4 className="text-lg font-medium mb-4" style={{ color: safeTheme.text }}>
             Search Results ({searchResults.length})
           </h4>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {searchResults.map((image) => (
-              <div key={image.id} 
-                   className="rounded-lg overflow-hidden hover:shadow-md transition-all duration-200 border cursor-pointer"
-                   style={{ 
-                     backgroundColor: theme.secondary + '10',
-                     borderColor: theme.secondary + '30'
-                   }}>
+              <div key={image.id} className="rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-200"
+                   style={{ backgroundColor: safeTheme.secondary + '10' }}>
                 <img
                   src={image.url}
                   alt={image.altText || image.title}
                   className="w-full h-24 object-cover"
                 />
                 <div className="p-2">
-                  <h5 className="text-sm font-medium truncate" style={{ color: theme.text }}>
+                  <h5 className="text-sm font-medium truncate mb-1" style={{ color: safeTheme.text }}>
                     {image.title}
                   </h5>
                   {image.tags && image.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-1">
+                    <div className="flex flex-wrap gap-1">
                       {image.tags.slice(0, 2).map((tag, i) => (
                         <span
                           key={i}
                           className="text-xs px-1 py-0.5 rounded"
-                          style={{ 
-                            backgroundColor: theme.accent + '20',
-                            color: theme.accent
+                          style={{
+                            backgroundColor: safeTheme.primary + '20',
+                            color: safeTheme.primary
                           }}
                         >
                           {tag}
@@ -304,14 +230,32 @@ function VectorSearch({ images, theme }) {
         </div>
       )}
 
-      {/* No Results */}
-      {searchResults.length === 0 && !loading && (textQuery || imageFile) && (
+      {/* Loading State */}
+      {loading && (
         <div className="text-center py-8">
-          <Search className="w-12 h-12 mx-auto mb-4" style={{ color: theme.secondary }} />
-          <p className="text-lg font-medium mb-2" style={{ color: theme.text }}>No results found</p>
-          <p style={{ color: theme.secondary }}>
-            Try different search terms or upload a different image
+          <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
+               style={{ borderColor: safeTheme.primary, borderTopColor: 'transparent' }}></div>
+          <p style={{ color: safeTheme.secondary }}>
+            {searchType === 'text' ? 'Analyzing semantic meaning...' : 'Analyzing visual similarity...'}
           </p>
+        </div>
+      )}
+
+      {/* No Results */}
+      {!loading && searchResults.length === 0 && (textQuery || imageFile) && (
+        <div className="text-center py-8" style={{ color: safeTheme.secondary }}>
+          <Search className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p className="text-sm">No results found</p>
+          <p className="text-xs mt-1">Try different keywords or upload a different image</p>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!loading && searchResults.length === 0 && !textQuery && !imageFile && (
+        <div className="text-center py-8" style={{ color: safeTheme.secondary }}>
+          <Search className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p className="text-sm">Search your image collection</p>
+          <p className="text-xs mt-1">Use text descriptions or upload an image to find similar ones</p>
         </div>
       )}
     </div>
