@@ -62,6 +62,24 @@ const mockImages = [
     altText: 'Sand dunes in desert landscape',
     tags: ['desert', 'sand', 'golden'],
     userId: 'user1'
+  },
+  {
+    id: 7,
+    url: 'https://images.pexels.com/photos/1624496/pexels-photo-1624496.jpeg?auto=compress&cs=tinysrgb&w=800',
+    title: 'Abstract Art',
+    caption: 'Colorful abstract painting',
+    altText: 'Abstract art with vibrant colors',
+    tags: ['abstract', 'art', 'colorful'],
+    userId: 'user1'
+  },
+  {
+    id: 8,
+    url: 'https://images.pexels.com/photos/1166209/pexels-photo-1166209.jpeg?auto=compress&cs=tinysrgb&w=800',
+    title: 'Vintage Car',
+    caption: 'Classic vintage automobile',
+    altText: 'Red vintage car from the 1960s',
+    tags: ['vintage', 'car', 'classic'],
+    userId: 'user2'
   }
 ];
 
@@ -91,7 +109,18 @@ function App() {
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+    
+    // Load saved theme
+    const savedTheme = localStorage.getItem('galleryTheme');
+    if (savedTheme) {
+      setTheme(JSON.parse(savedTheme));
+    }
   }, []);
+
+  // Save theme to localStorage when it changes
+  useEffect(() => {
+    localStorage.setItem('galleryTheme', JSON.stringify(theme));
+  }, [theme]);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -132,17 +161,19 @@ function App() {
             onImageUpdate={handleImageUpdate}
             onImageDelete={handleImageDelete}
             currentUser={user}
+            theme={theme}
           />
         );
       case 'uploader':
         return user ? (
-          <Uploader onUpload={handleImageUpload} />
+          <Uploader onUpload={handleImageUpload} theme={theme} />
         ) : (
           <div className="text-center py-12">
             <p className="text-gray-600 mb-4">Please log in to upload images</p>
             <button
               onClick={() => setPage('auth')}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              className="text-white px-6 py-2 rounded-lg transition-colors"
+              style={{ backgroundColor: theme.primary }}
             >
               Log In
             </button>
@@ -151,9 +182,9 @@ function App() {
       case 'profile':
         return user ? (
           <div className="max-w-2xl mx-auto p-6">
-            <h2 className="text-2xl font-bold mb-6">Profile</h2>
+            <h2 className="text-2xl font-bold mb-6" style={{ color: theme.text }}>Profile</h2>
             <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-              <h3 className="text-lg font-semibold mb-2">User Information</h3>
+              <h3 className="text-lg font-semibold mb-2" style={{ color: theme.text }}>User Information</h3>
               <p><strong>Username:</strong> {user.username}</p>
               <p><strong>Email:</strong> {user.email}</p>
               <p><strong>User ID:</strong> {user.id}</p>
@@ -169,30 +200,35 @@ function App() {
             <p className="text-gray-600 mb-4">Please log in to view your profile</p>
             <button
               onClick={() => setPage('auth')}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              className="text-white px-6 py-2 rounded-lg transition-colors"
+              style={{ backgroundColor: theme.primary }}
             >
               Log In
             </button>
           </div>
         );
       case 'auth':
-        return <UserAuth onLogin={handleLogin} onBack={() => setPage('gallery')} />;
+        return <UserAuth onLogin={handleLogin} onBack={() => setPage('gallery')} theme={theme} />;
       default:
-        return <Gallery images={images} />;
+        return <Gallery images={images} theme={theme} />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-inter">
+    <div className="min-h-screen font-inter" style={{ backgroundColor: theme.background }}>
       <Header
         currentPage={page}
         onPageChange={setPage}
         user={user}
         onLogout={handleLogout}
+        theme={theme}
       />
       <main className="container mx-auto px-4 py-8">
         {renderPage()}
       </main>
+      
+      {/* Chrome-style floating theme customizer */}
+      <ColorPaletteEditor theme={theme} onThemeChange={setTheme} floating={true} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { User, Upload, Image, LogOut } from 'lucide-react';
 
-function Header({ currentPage, onPageChange, user, onLogout }) {
+function Header({ currentPage, onPageChange, user, onLogout, theme }) {
   const navItems = [
     { id: 'gallery', label: 'Gallery', icon: Image },
     { id: 'uploader', label: 'Upload', icon: Upload },
@@ -9,26 +9,68 @@ function Header({ currentPage, onPageChange, user, onLogout }) {
   ];
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
+    <header 
+      className="shadow-lg border-b backdrop-blur-md"
+      style={{ 
+        backgroundColor: `${theme.background}f0`,
+        borderColor: `${theme.primary}20`,
+        background: `linear-gradient(135deg, ${theme.background}f0, ${theme.primary}05)`
+      }}
+    >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Title */}
-          <div className="flex items-center space-x-2">
-            <Image className="w-8 h-8 text-blue-600" />
-            <h1 className="text-xl font-bold text-gray-900">ImageGallery</h1>
+          <div className="flex items-center space-x-3">
+            <div 
+              className="w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ 
+                background: `linear-gradient(45deg, ${theme.primary}, ${theme.accent})`,
+                boxShadow: `0 4px 20px ${theme.primary}30`
+              }}
+            >
+              <Image className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold" style={{ color: theme.text }}>
+                ImageGallery
+              </h1>
+              <div 
+                className="h-0.5 w-8 rounded-full mt-1"
+                style={{ backgroundColor: theme.accent }}
+              />
+            </div>
           </div>
 
           {/* Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
+          <nav className="hidden md:flex items-center space-x-2">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => onPageChange(id)}
-                className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
                   currentPage === id
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                    ? 'text-white shadow-lg transform scale-105'
+                    : 'hover:scale-105'
                 }`}
+                style={currentPage === id ? {
+                  background: `linear-gradient(45deg, ${theme.primary}, ${theme.accent})`,
+                  boxShadow: `0 4px 15px ${theme.primary}40`
+                } : {
+                  color: theme.text,
+                  backgroundColor: 'transparent'
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== id) {
+                    e.target.style.backgroundColor = `${theme.primary}10`;
+                    e.target.style.color = theme.primary;
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== id) {
+                    e.target.style.backgroundColor = 'transparent';
+                    e.target.style.color = theme.text;
+                  }
+                }}
               >
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
@@ -41,12 +83,32 @@ function Header({ currentPage, onPageChange, user, onLogout }) {
             {user ? (
               <div className="flex items-center space-x-3">
                 <div className="hidden sm:block text-right">
-                  <p className="text-sm font-medium text-gray-900">{user.username}</p>
+                  <p className="text-sm font-medium" style={{ color: theme.text }}>
+                    {user.username}
+                  </p>
                   <p className="text-xs text-gray-500">{user.id}</p>
+                </div>
+                <div 
+                  className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white"
+                  style={{ 
+                    background: `linear-gradient(45deg, ${theme.secondary}, ${theme.primary})` 
+                  }}
+                >
+                  {user.username?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <button
                   onClick={onLogout}
-                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2.5 rounded-xl transition-all duration-300 hover:scale-110"
+                  style={{ 
+                    color: theme.text,
+                    backgroundColor: `${theme.primary}10`
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.backgroundColor = `${theme.primary}20`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.backgroundColor = `${theme.primary}10`;
+                  }}
                   title="Logout"
                 >
                   <LogOut className="w-4 h-4" />
@@ -55,7 +117,11 @@ function Header({ currentPage, onPageChange, user, onLogout }) {
             ) : (
               <button
                 onClick={() => onPageChange('auth')}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                className="text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 hover:scale-105 shadow-lg"
+                style={{
+                  background: `linear-gradient(45deg, ${theme.primary}, ${theme.accent})`,
+                  boxShadow: `0 4px 15px ${theme.primary}40`
+                }}
               >
                 Sign In
               </button>
@@ -67,7 +133,12 @@ function Header({ currentPage, onPageChange, user, onLogout }) {
             <select
               value={currentPage}
               onChange={(e) => onPageChange(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className="border rounded-lg px-3 py-2 text-sm"
+              style={{
+                borderColor: `${theme.primary}30`,
+                backgroundColor: theme.background,
+                color: theme.text
+              }}
             >
               {navItems.map(({ id, label }) => (
                 <option key={id} value={id}>{label}</option>
